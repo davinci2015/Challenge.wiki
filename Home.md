@@ -1,55 +1,63 @@
 `
-public class ApiManager {
+package co.infinum.academy.boatit.adapters;
 
-    public static final String ACCEPT = "Accept";
-    public static final String ACCEPT_HEADER = "application/json";
-    public static final String AUTHORIZATION = "Authorization";
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.TextView;
 
+import java.util.List;
 
-    private static final String TAG = "Network";
+import butterknife.Bind;
+import butterknife.ButterKnife;
+import co.infinum.academy.boatit.R;
+import co.infinum.academy.boatit.models.Comment;
+import co.infinum.academy.boatit.models.User;
 
-    private static final String API_ENDPOINT = "https://boatit.infinum.co";
+/**
+ * Created by igor on 7/27/15.
+ */
+public class CommentAdapter extends ArrayAdapter<Comment> {
 
-    private static final OkClient OK_CLIENT = new OkClient(new OkHttpClient());
+    public CommentAdapter(Context context, List<Comment> commentList) {
+        super(context, R.layout.list_item_comment, commentList);
+    }
 
-    private static final ExclusionStrategy EXCLUSION = new ExclusionStrategy() {
-        @Override
-        public boolean shouldSkipField(FieldAttributes f) {
-            return f.getDeclaredClass().equals(ModelAdapter.class);
+    @Override
+    public View getView(int position, View convertView, ViewGroup parent) {
+        ViewHolder holder;
+
+        if(convertView == null) {
+            convertView = LayoutInflater.from(getContext()).inflate(R.layout.list_item_comment, parent, false);
+            holder = new ViewHolder(convertView);
+        } else {
+            holder = (ViewHolder) convertView.getTag();
         }
 
-        @Override
-        public boolean shouldSkipClass(Class<?> clazz) {
-            return false;
+        Comment comment = getItem(position);
+        User author = comment.getAuthor();
+
+        holder.commentTitle.setText(author.getFirstName().toUpperCase() + " " + author.getLastName().toUpperCase());
+        holder.commentContent.setText(comment.getContent());
+
+        return convertView;
+    }
+
+    static class ViewHolder {
+
+        @Bind(R.id.comment_title)
+        TextView commentTitle;
+
+        @Bind(R.id.comment_content)
+        TextView commentContent;
+
+        public ViewHolder(View view) {
+            ButterKnife.bind(this, view);
+            view.setTag(this);
         }
-    };
-
-    private static final Gson GSON = new GsonBuilder()
-            .registerTypeAdapter(Date.class, new DateDeserializer())
-            .setExclusionStrategies(EXCLUSION)
-            .create();
-
-    private static final GsonConverter GSON_CONVERTER = new GsonConverter(GSON);
-
-    private static final RestAdapter.Log LOG = new RestAdapter.Log() {
-        @Override
-        public void log(String message) {
-            Log.d(TAG, message);
-        }
-    };
-
-    private static final RestAdapter REST_ADAPTER = new RestAdapter.Builder()
-            .setConverter(GSON_CONVERTER)
-            .setEndpoint(API_ENDPOINT)
-            .setClient(OK_CLIENT)
-            .setLog(LOG)
-            .setLogLevel(RestAdapter.LogLevel.FULL)
-            .build();
-
-    private static final BoatService SERVICE = REST_ADAPTER.create(BoatService.class);
-
-    public static BoatService getService() {
-        return SERVICE;
     }
 }
+
 `
